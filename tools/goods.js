@@ -1,20 +1,7 @@
-/* The categories, in menu order, and a small 3D still life for each.
-   "link" categories have their own shop pages. The rest collect quote requests. */
-window.CATEGORIES = [
-  { id: 'photo-frames', n: 'Photo Frames', link: 'shop', bg: '#e0a226' },
-  { id: 'resin-art', n: 'Resin Art', bg: '#c9d6de', t: 'Poured resin pieces for the home, or made to keep something you love, such as wedding flowers.', eg: 'For example: a 12 inch wall clock in blue and gold' },
-  { id: 'clothing', n: 'Clothing & Apparel', link: 'clothing', bg: '#b3121d' },
-  { id: 'printing', n: 'Printing Solutions', bg: '#f0c9a0', t: 'Cards, posters, flyers, stickers and banners. Send your design, or tell us what it should say.', eg: 'For example: 200 visiting cards, matt, printed on both sides' },
-  { id: 'bulk-printing', n: 'Institutional & Bulk Printing', bg: '#222c66', t: 'Notebooks, ID cards, certificates and uniforms for schools, colleges and offices.', eg: 'For example: 600 notebooks, 100 pages, with our college crest' },
-  { id: 'gifts', n: 'Personalized & Unique Gifts', bg: '#8f1f3a', t: 'A name, a photo or a message, printed on something they will use every day.', eg: 'For example: 2 photo mugs for my parents’ anniversary' },
-  { id: 'decorations', n: 'Birthday & Event Decorations', bg: '#9fc6cf', t: 'Backdrops, bunting, name boards and table pieces, matched to your theme.', eg: 'For example: a jungle theme backdrop, 8 × 6 ft, for a 5th birthday' },
-  { id: 'handmade', n: 'Handmade & Creative Products', bg: '#39502f', t: 'Painted lamps, torans and small crafted pieces, made by hand.', eg: 'For example: 50 painted diyas as return gifts' },
-  { id: 'merchandise', n: 'Corporate & Event Merchandise', bg: '#d9dce6', t: 'Bottles, T-shirts, diaries and welcome kits with your logo on them.', eg: 'For example: 80 T-shirts and bottles for a tech event' },
-  { id: 'celebrations', n: 'Special Occasions & Celebration Products', bg: '#e08a1c', t: 'Wedding, housewarming and festival pieces, from favours to welcome boards.', eg: 'For example: 150 wedding favour boxes in red and gold' }];
-
+/* A small 3D still life for each category that has no products yet. */
 window.Goods = ({ T, add, std, canvasTex, V }, art) => {
   const cv = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); return canvasTex(c); };
-  const logo = new Image(); logo.src = 'art/logo.png';
+  const logo = new Image(); logo.src = '../art/logo.png';
   const put = (g, x, y, w) => { if (logo.width) g.drawImage(logo, x - w / 2, y - w * logo.height / logo.width / 2, w, w * logo.height / logo.width); };
   const gold = std({ color: '#d1a045', metalness: .7, roughness: .35, envMapIntensity: 1 }), clay = std({ color: '#b2552e', roughness: .8 }), box = (g, w, h, d, m, x, y, z, ry = 0) => { const q = add(g, new T.BoxGeometry(w, h, d), m, x, y, z); q.rotation.y = ry; return q; };
   const lathe = (g, p, m, x = 0, y = 0, z = 0) => add(g, new T.LatheGeometry(p.map(a => new T.Vector2(...a)), 56), m, x, y, z);

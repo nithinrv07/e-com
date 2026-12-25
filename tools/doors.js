@@ -1,15 +1,8 @@
-/* The entrance: carved doors, a marigold toran and a row of lamps.
-   One lamp lights for each picture that loads, then the doors open on the shop behind. */
-window.Gate = (() => {
-  const $ = id => document.getElementById(id), el = $('gate'), calm = matchMedia('(prefers-reduced-motion:reduce)').matches, noop = { lit() {}, ready() {}, replay() {} };
-  const still = [...document.querySelectorAll('.hero,main,footer')];
-  const lock = on => { document.documentElement.classList.toggle('gated', on); still.forEach(e => e.inert = on); el.hidden = !on; };
-  let seen = false; try { seen = !!sessionStorage.getItem('rail-gate'); } catch {}
-  let total = 7, lit = 0, loaded = false, stop = null;
-  const close = () => { lock(false); try { sessionStorage.setItem('rail-gate', '1'); } catch {} stop?.(); stop = null; dispatchEvent(new Event('gate-open')); };
-
+/* The carved entrance as a 3D scene. shoot.js photographs it; the shop only loads the pictures. */
+window.Doors = (() => {
+  const $ = id => document.getElementById(id), total = 7;
   function scene() {
-    const T = THREE, cv = $('doors'), r = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true }); r.setPixelRatio(Math.min(devicePixelRatio, 2)); r.setClearColor(0, 0); r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap;
+    const T = THREE, cv = $('doors'), r = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, preserveDrawingBuffer: true }); r.setPixelRatio(Math.min(devicePixelRatio, 2)); r.setClearColor(0, 0); r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap;
     const sc = new T.Scene(), cam = new T.PerspectiveCamera(30, 1, 1, 900), junk = [];
     const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
     let sd = 11; const rnd = () => (sd = sd * 16807 % 2147483647) / 2147483647;
@@ -48,7 +41,7 @@ window.Gate = (() => {
     const add = (p, g, m, x = 0, y = 0, z = 0, s = 1) => { const q = new T.Mesh(g, m); q.position.set(x, y, z); q.castShadow = !!s; q.receiveShadow = true; p.add(q); return q; };
 
     /* ---- wall, doorway, steps ---- */
-    const wc = canvas(1024, 1024), wg = wc.getContext('2d'); wg.fillStyle = '#202a63'; wg.fillRect(0, 0, 1024, 1024); for (let i = 0; i < 1500; i++) { const x = rnd() * 1024, y = rnd() * 1024, R = 10 + rnd() * 90, l = wg.createRadialGradient(x, y, 0, x, y, R); l.addColorStop(0, `rgba(${rnd() > .5 ? '6,8,30' : '96,116,190'},${rnd() * .07})`); l.addColorStop(1, 'rgba(0,0,0,0)'); wg.fillStyle = l; wg.fillRect(x - R, y - R, 2 * R, 2 * R); }
+    const wc = canvas(1024, 1024), wg = wc.getContext('2d'); wg.fillStyle = '#1c5a47'; wg.fillRect(0, 0, 1024, 1024); for (let i = 0; i < 1500; i++) { const x = rnd() * 1024, y = rnd() * 1024, R = 10 + rnd() * 90, l = wg.createRadialGradient(x, y, 0, x, y, R); l.addColorStop(0, `rgba(${rnd() > .5 ? '4,24,18' : '110,180,150'},${rnd() * .07})`); l.addColorStop(1, 'rgba(0,0,0,0)'); wg.fillStyle = l; wg.fillRect(x - R, y - R, 2 * R, 2 * R); }
     const wt = tex(wc, 1); wt.wrapS = wt.wrapT = T.RepeatWrapping; const wallM = std({ map: wt, bumpMap: wt, bumpScale: 1.5, roughness: .95, envMapIntensity: .3 });
     const wall = (w, h, x, y) => { const g = new T.PlaneGeometry(w, h), u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, (u.getX(i) * w + x) / 110, (u.getY(i) * h + y) / 110); add(sc, g, wallM, x, y, 1, 0); };
     wall(400, 400, -236, 120); wall(400, 400, 236, 120); wall(72, 300, 0, 256);
@@ -68,7 +61,7 @@ window.Gate = (() => {
     const lf = new T.Shape(); lf.moveTo(0, 0); lf.quadraticCurveTo(1.5, -3.4, 0, -8); lf.quadraticCurveTo(-1.5, -3.4, 0, 0); const lg = new T.ShapeGeometry(lf, 10); { const p = lg.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, -Math.abs(p.getX(i)) * .5 + Math.sin(p.getY(i) * .35) * .5); lg.computeVertexNormals(); } const lm = std({ color: '#3f6b26', side: 2, roughness: .5 }), mango = []; for (let k = 0; k < 12; k++) { const x = -33 + k * 6; for (const a of [-.22, .22]) { const q = add(sc, lg, lm, x, swag(x) - .6, 10.6); q.rotation.z = a; mango.push(q); } }
 
     /* ---- enamel sign with the shop logo ---- */
-    const pc = canvas(1024, 470), pg = pc.getContext('2d'), plate = tex(pc, 1), sign = im => { pg.fillStyle = '#fbfaf6'; pg.fillRect(0, 0, 1024, 470); pg.strokeStyle = '#171d41'; pg.lineWidth = 9; pg.strokeRect(20, 20, 984, 430); pg.lineWidth = 3; pg.strokeRect(36, 36, 952, 398); if (im) { const k = Math.min(800 / im.width, 290 / im.height); pg.drawImage(im, 512 - im.width * k / 2, 205 - im.height * k / 2, im.width * k, im.height * k); } plate.needsUpdate = true; }; sign(); const li = new Image(); li.onload = () => sign(li); li.src = 'art/logo.png';
+    const pc = canvas(1024, 470), pg = pc.getContext('2d'), plate = tex(pc, 1), sign = im => { pg.fillStyle = '#fbfaf6'; pg.fillRect(0, 0, 1024, 470); pg.strokeStyle = '#171d41'; pg.lineWidth = 9; pg.strokeRect(20, 20, 984, 430); pg.lineWidth = 3; pg.strokeRect(36, 36, 952, 398); if (im) { const k = Math.min(800 / im.width, 290 / im.height); pg.drawImage(im, 512 - im.width * k / 2, 205 - im.height * k / 2, im.width * k, im.height * k); } plate.needsUpdate = true; }; sign(); const li = new Image(); li.onload = () => sign(li); li.src = '../art/logo.png';
     const pm = std({ map: plate, roughness: .28, envMapIntensity: .35 }); add(sc, new T.BoxGeometry(33.6, 16, .7), brass, 0, 101.4, 9.3); add(sc, new T.BoxGeometry(32.4, 14.9, .9), pm, 0, 101.4, 9.5);
 
     /* ---- lamps ---- */
@@ -77,22 +70,14 @@ window.Gate = (() => {
     const pts = [-22, 0, 22].map(x => { const l = new T.PointLight('#ff9a3c', 0, 150, 1.6); l.position.set(x, 9, 34); sc.add(l); return l; });
     const key = new T.SpotLight('#ffe2bd', 0, 500, .5, .8, 1.1); key.position.set(-70, 175, 190); key.target.position.set(0, 48, 0); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.radius = 5; key.shadow.bias = -.0006; key.shadow.normalBias = .1; key.shadow.camera.near = 60; key.shadow.camera.far = 420; sc.add(key, key.target, new T.HemisphereLight('#8fa0c8', '#5a2c18', .55));
 
-    let d = 240; const size = () => { const w = el.clientWidth, h = el.clientHeight; if (!w) return; r.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); d = Math.max(134 / .536, 84 / cam.aspect / .536); }; size(); addEventListener('resize', size);
-    let raf, t0 = 0, run = 0, openAt = 0, dead = false; const ease = x => x < .5 ? 4 * x * x * x : 1 - (2 - 2 * x) ** 3 / 2, clamp = x => Math.max(0, Math.min(1, x));
-    const frame = t => { if (dead) return; raf = requestAnimationFrame(frame); const dt = Math.min(.05, (t - t0) / 1000 || .016); t0 = t; run += dt;
-      const show = Math.min(lit, Math.floor((run - .25) / .17)); let sum = 0; lamps.forEach((l, i) => { l.on += ((i < show ? 1 : 0) - l.on) * Math.min(1, dt * 7); const k = l.on * (.9 + .1 * Math.sin(run * 11 + l.p) * Math.sin(run * 7.3 + l.p * 2)); l.f.material.opacity = l.on; l.g.material.opacity = k * .8; l.f.scale.set(l.f.userData[0] * (.6 + .4 * l.on), l.f.userData[1] * k + .01, 1); l.g.scale.set(24 * k + .01, 24 * k + .01, 1); sum += k; }); const p = sum / total; pts.forEach((l, i) => l.intensity = p * (1250 + 90 * Math.sin(run * 9 + i * 2))); key.intensity = 300 + p * 850;
-      if (!openAt && loaded && show >= total && run > 2.1) openAt = run; const o = openAt ? run - openAt : 0, a = ease(clamp(o / 1.9)), z = ease(clamp((o - .55) / 2)); leaves[0].rotation.y = a * 1.72; leaves[1].rotation.y = -a * 1.72; const br = Math.sin(run * .7) * .6;
-      spots.forEach((f, i) => { const sw = f[5] === undefined ? 0 : Math.sin(run * 1.5 + f[5]) * (swag(f[0]) - f[1]) * (.012 + z * .05); M4.position.set(f[0] + sw, f[1], f[2]); M4.scale.setScalar(f[3]); M4.rotation.set(f.r, f.r * 2, 0); M4.updateMatrix(); flowers.setMatrixAt(i, M4.matrix); }); flowers.instanceMatrix.needsUpdate = true;
-      cam.position.set(br, 52 + z * -2, d - z * (d - 26) - Math.min(run, 3) * 2.5); cam.lookAt(0, 51 - z * 1, 0); el.style.opacity = 1 - clamp((o - 1.85) / .6); r.render(sc, cam); if (run < .1) el.classList.add('up'); if (o > 2.5) close(); };
-    raf = requestAnimationFrame(frame);
-    stop = () => { dead = true; cancelAnimationFrame(raf); removeEventListener('resize', size); sc.traverse(n => { n.geometry?.dispose(); [].concat(n.material || []).forEach(m => m.dispose()); }); junk.forEach(t => t.dispose()); r.dispose(); };
+    flowers.castShadow = true; spots.forEach((f, i) => { M4.position.set(f[0], f[1], f[2]); M4.scale.setScalar(f[3]); M4.rotation.set(f.r, f.r * 2, 0); M4.updateMatrix(); flowers.setMatrixAt(i, M4.matrix); }); flowers.instanceMatrix.needsUpdate = true;
+    lamps.forEach(l => { l.f.material.opacity = 1; l.g.material.opacity = .8; l.f.scale.set(...l.f.userData, 1); l.g.scale.set(24, 24, 1); }); pts.forEach(l => l.intensity = 1250); key.intensity = 1150;
+    /* 'wall' leaves a clear hole where the doors go, 'left' and 'right' are one door each */
+    return new Promise(ok => { const go = () => ok((part, w, h) => { const a = w / h, d = Math.max(134 / .536, 84 / a / .536) - 7.5; r.setPixelRatio(1); r.setSize(w, h, false); cam.aspect = a; cam.updateProjectionMatrix(); cam.position.set(0, 52, d); cam.lookAt(0, 51, 0); cam.updateMatrixWorld();
+      sc.children.forEach(n => { if (!n.isLight) n.visible = leaves.includes(n) === (part !== 'wall'); }); if (part !== 'wall') leaves[part === 'left' ? 1 : 0].visible = false; r.render(sc, cam);
+      const P = (x, y, z) => { const v = new T.Vector3(x, y, z).project(cam); return [(v.x + 1) / 2, (1 - v.y) / 2]; }, A = P(-27, 92, 1.5), B = P(27, 0, 1.5), M = P(0, 0, 1.5);
+      const box = part === 'wall' ? [0, 0, 1, 1] : part === 'left' ? [A[0], A[1], M[0], B[1]] : [M[0], A[1], B[0], B[1]], c = document.createElement('canvas'); c.width = Math.round((box[2] - box[0]) * w); c.height = Math.round((box[3] - box[1]) * h); c.getContext('2d').drawImage(cv, -box[0] * w, -box[1] * h);
+      return { url: c.toDataURL('image/webp', part === 'wall' ? .8 : .82), box }; }); li.complete && li.width ? (sign(li), go()) : li.onload = () => { sign(li); go(); }; });
   }
-  function begin() { el.style.opacity = 1; el.classList.remove('up'); lock(true); el.focus({ preventScroll: true });
-    if (calm) { el.classList.add('plain'); const wait = () => loaded ? setTimeout(close, 700) : setTimeout(wait, 100); return wait(); }
-    try { scene(); } catch (e) { console.error(e); close(); } }
-  if (!el) return noop;
-  $('skip').onclick = close; el.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
-  const api = { lit(n) { lit = n; }, ready() { loaded = true; lit = total; }, replay() { if (!stop) { scrollTo(0, 0); begin(); } } };
-  if (!seen && /^#?(top)?$/.test(location.hash)) { begin(); setTimeout(() => api.ready(), 9000); } else lock(false);
-  return api;
+  return scene;
 })();

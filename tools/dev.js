@@ -1,0 +1,5 @@
+/* Runs the shop and its server on this computer:  npm run dev  then open http://localhost:3000
+   Settings come from the environment, the same names as on Vercel (see README). */
+const http = require('http'), fs = require('fs'), path = require('path'), api = require('../api/index.js'), root = path.join(__dirname, '..'), port = process.env.PORT || 3000;
+const TYPE = { html: 'text/html; charset=utf-8', js: 'text/javascript', css: 'text/css', webp: 'image/webp', png: 'image/png', jpg: 'image/jpeg', woff2: 'font/woff2' };
+http.createServer((req, res) => { const p = decodeURIComponent(new URL(req.url, 'http://x').pathname); if (p.startsWith('/api')) return api(req, res); const f = path.normalize(path.join(root, p === '/' ? 'index.html' : p)); if (!f.startsWith(root + path.sep) || /[\\/]\.|node_modules/.test(f.slice(root.length)) || !fs.existsSync(f) || !fs.statSync(f).isFile()) { res.statusCode = 404; return res.end('Not found'); } res.setHeader('content-type', TYPE[f.split('.').pop()] || 'application/octet-stream'); fs.createReadStream(f).pipe(res); }).listen(port, () => console.log('http://localhost:' + port));

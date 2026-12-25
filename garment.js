@@ -57,19 +57,3 @@ window.Garment = T => {
   }
   return make;
 };
-/* ---------- the clothing range: change names, prices, colours and sizes here ---------- */
-window.WEAR = (() => {
-  const K = [['S', 'Bust 91 cm, length 107 cm'], ['M', 'Bust 97 cm, length 108 cm'], ['L', 'Bust 102 cm, length 109 cm'], ['XL', 'Bust 109 cm, length 110 cm'], ['XXL', 'Bust 117 cm, length 111 cm']], B = [['2-3 Y', 'Chest 56 cm, height 92 to 98 cm'], ['4-5 Y', 'Chest 61 cm, height 104 to 110 cm'], ['6-7 Y', 'Chest 66 cm, height 116 to 122 cm'], ['8-9 Y', 'Chest 71 cm, height 128 to 134 cm'], ['10-11 Y', 'Chest 76 cm, height 140 to 146 cm']];
-  const kid = { kid: true, sw: 5.6, chest: 7.2, waist: 7, hem: 8, len: 24, sl: 12, cuff: 2.1, nw: 2.4, nd: 1.3, folds: .55, slit: .7, yoke: false, collar: true, placket: 9, legs: 13 };
-  const row = (id, n, cat, p, cost, text, colours, style) => ({ id, n, cat, p, cost, on: true, text, colours, sizes: cat === 'kurtis' ? K : B, style: cat === 'boys' ? { ...kid, ...style } : style });
-  return [
-    row('gulab-kurti', 'Gulab kurti', 'kurtis', 1299, 560, 'Soft cotton with a hand-block flower buti and an embroidered neck. Falls to the calf, with side slits.', [['Madder', '#9c2f2a'], ['Indigo', '#26406f'], ['Haldi', '#d99a22'], ['Leaf', '#4d6b3a']], { print: 'buti', edge: '#4a1512' }),
-    row('ambi-anarkali', 'Ambi anarkali', 'kurtis', 1899, 840, 'A full flared kurti printed with paisley. Best for weddings and festival days.', [['Peacock', '#0f5b63'], ['Plum', '#6b2546'], ['Madder', '#9c2f2a']], { print: 'ambi', waist: 8, hem: 17, len: 46, folds: 1.9, slit: 1, edge: '#7a1f1b', ink: ['#f3d9a0', '#c96a2b'] }),
-    row('neel-kurti', 'Neel straight kurti', 'kurtis', 1099, 470, 'Straight cut in indigo with a button placket. Easy for work and every day.', [['Indigo', '#26406f'], ['Charcoal', '#3b3936'], ['Madder', '#9c2f2a']], { print: 'dot', nd: 3, collar: true, yoke: false, placket: 13, hem: 10, folds: .7, edge: '#17294a', ink: ['#eef0ea', '#eef0ea'], zari: '#e8e2d0' }),
-    row('jaal-kurti', 'Jaal kurti', 'kurtis', 1499, 650, 'A vine print that runs from shoulder to hem, on fine mulmul.', [['Ivory', '#efe4cd'], ['Rose', '#d98c86'], ['Pista', '#b7c295']], { print: 'jaal', ink: ['#b43a2e', '#48683c'], edge: '#b43a2e', nd: 6 }),
-    row('leheriya-kurti', 'Leheriya kurti', 'kurtis', 1399, 610, 'Wave-striped like Rajasthani tie-dye, in a light A-line cut.', [['Haldi', '#e0a226'], ['Rani pink', '#c22c66'], ['Peacock', '#0f6f74']], { print: 'leher', hem: 13, folds: 1.3, sl: 9, cuff: 3.2, ink: ['#fff1d2', '#c4452a'], edge: '#8a2432' }),
-    row('raja-kurta-set', 'Raja kurta set', 'boys', 1199, 520, 'Cotton kurta with a buttoned neck, and a matching pyjama.', [['Haldi', '#d99a22'], ['Madder', '#9c2f2a'], ['Peacock', '#0f5b63']], { print: 'buti', edge: '#7a1f1b' }),
-    row('bandi-set', 'Nehru jacket set', 'boys', 1799, 790, 'A plain kurta and pyjama with a printed Nehru jacket on top.', [['Ivory', '#f0e6d2'], ['Sky', '#9db8c9'], ['Pista', '#b7c295']], { print: '', jacket: '#7a1f1b', jprint: 'buti', hem2: false, edge: '#d9c9a4' }),
-    row('dhoti-set', 'Dhoti kurta set', 'boys', 1299, 560, 'Festive kurta with a ready-stitched dhoti, so no tying.', [['Rani pink', '#b52a5c'], ['Leaf', '#4d6b3a'], ['Indigo', '#26406f']], { print: 'dot', dhoti: true, legs: 12, len: 22, edge: '#d9ad4a', zari: '#7a1f1b', legc: '#f3e3b8' }),
-    row('dhari-kurta', 'Dhari kurta set', 'boys', 999, 430, 'Striped handloom kurta with a pyjama. Holds up to play and washing.', [['Sky', '#7fa3bd'], ['Ivory', '#efe4cd'], ['Leaf', '#6d8a58']], { print: 'stripe', ink: ['#ffffff', '#26406f'], edge: '#26406f', zari: '#efe4cd' })];
-})();
